@@ -1,0 +1,18 @@
+# OpenClaw local/private
+.openclaw/
+credentials.json
+cookies.txt
+memory/
+*.key
+*.pem
+*.env
+*.db
+
+# caches
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# misc
+*.log
+.DS_Store

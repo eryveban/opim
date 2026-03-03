@@ -30,7 +30,7 @@ description: Z-Image 首图生成 + Qwen 迭代编辑的对话式图片工作流
 
 ### 1) Z 生成（首图）
 ```bash
-python3 scripts/zqwen_image.py generate \
+python3 /home/node/.openclaw/workspace/skills/zqwen-image/scripts/zqwen_image.py generate \
   --prompt "赛博朋克城市夜景，霓虹雨，细节丰富" \
   --negative-prompt "模糊，低质，变形" \
   --width 512 --height 512 \

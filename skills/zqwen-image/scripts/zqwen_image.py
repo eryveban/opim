@@ -12,7 +12,32 @@ DEFAULT_MODEL_GENERATE = 4
 DEFAULT_MODEL_EDIT = 19
 DEFAULT_STEPS_Z = 8
 DEFAULT_CFG = 7.0
-DEFAULT_SIZE = 512
+DEFAULT_PORTRAIT = (1024, 1536)
+DEFAULT_LANDSCAPE = (1536, 1024)
+
+LANDSCAPE_KEYWORDS = [
+    "横版",
+    "横向",
+    "横构图",
+    "宽幅",
+    "横图",
+    "横屏",
+    "landscape",
+    "wide",
+    "widescreen",
+    "16:9",
+    "21:9",
+]
+PORTRAIT_KEYWORDS = [
+    "竖版",
+    "竖向",
+    "纵向",
+    "竖构图",
+    "竖图",
+    "竖屏",
+    "portrait",
+    "9:16",
+]
 
 
 def get_workspace_root() -> str:
@@ -93,12 +118,25 @@ def call_api(payload: dict) -> dict:
     return data
 
 
+def _infer_default_size(prompt: str) -> tuple[int, int]:
+    text = (prompt or "").lower()
+    if any(k in text for k in LANDSCAPE_KEYWORDS):
+        return DEFAULT_LANDSCAPE
+    if any(k in text for k in PORTRAIT_KEYWORDS):
+        return DEFAULT_PORTRAIT
+    return DEFAULT_PORTRAIT
+
+
 def cmd_generate(args: argparse.Namespace) -> None:
+    width = args.width
+    height = args.height
+    if width is None or height is None:
+        width, height = _infer_default_size(args.prompt)
     payload = {
         "prompt": args.prompt,
         "negative_prompt": args.negative_prompt or "",
-        "width": args.width,
-        "height": args.height,
+        "width": width,
+        "height": height,
         "steps": args.steps,
         "cfg": args.cfg,
         "model_index": args.model_index,
@@ -135,8 +173,8 @@ def build_parser() -> argparse.ArgumentParser:
     g = sub.add_parser("generate", help="Generate image with Z-Image (default model_index=4)")
     g.add_argument("--prompt", required=True, help="Text prompt")
     g.add_argument("--negative-prompt", default="", help="Negative prompt")
-    g.add_argument("--width", type=int, default=DEFAULT_SIZE)
-    g.add_argument("--height", type=int, default=DEFAULT_SIZE)
+    g.add_argument("--width", type=int, default=None)
+    g.add_argument("--height", type=int, default=None)
     g.add_argument("--steps", type=int, default=DEFAULT_STEPS_Z)
     g.add_argument("--cfg", type=float, default=DEFAULT_CFG)
     g.add_argument("--model-index", type=int, default=DEFAULT_MODEL_GENERATE)

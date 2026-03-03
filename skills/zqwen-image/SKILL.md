@@ -16,6 +16,13 @@ description: Z-Image 首图生成 + Qwen 迭代编辑的对话式图片工作流
 ## Quick Start (Scripts)
 使用 `scripts/zqwen_image.py` 执行 API 调用；API Key 通过环境变量 `EXACG_API_KEY` 提供。
 
+## 尺寸策略（写给模型）
+- **用户明确指定尺寸**：直接使用用户尺寸（如 512×512、768×768、1024×1024）。
+- **用户未提尺寸**：默认使用 **768×768**。
+- **编辑模式**：如未指定尺寸，沿用输入图尺寸。
+
+> 目的：把尺寸决策显式化，避免模型“未指定尺寸时不命中默认”的含糊行为。
+
 ### 1) Z 生成（首图）
 ```bash
 python3 scripts/zqwen_image.py generate \

@@ -37,6 +37,17 @@ PORTRAIT_KEYWORDS = [
     "portrait",
 ]
 
+RATIO_KEYWORDS = {
+    "1:1": (1536, 1536),
+    "16:9": (2048, 1152),
+    "9:16": (1152, 2048),
+    "4:3": (1920, 1440),
+    "3:4": (1440, 1920),
+    "3:2": (2048, 1365),
+    "2:3": (1365, 2048),
+    "21:9": (2048, 878),
+}
+
 
 
 def get_workspace_root() -> str:
@@ -119,6 +130,9 @@ def call_api(payload: dict) -> dict:
 
 def _infer_default_size(prompt: str) -> tuple[int, int]:
     text = (prompt or "").lower()
+    for key, size in RATIO_KEYWORDS.items():
+        if key in text:
+            return size
     if any(k in text for k in LANDSCAPE_KEYWORDS):
         return DEFAULT_LANDSCAPE
     if any(k in text for k in PORTRAIT_KEYWORDS):

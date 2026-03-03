@@ -13,31 +13,7 @@ DEFAULT_MODEL_EDIT = 19
 DEFAULT_STEPS_Z = 8
 DEFAULT_CFG = 7.0
 DEFAULT_PORTRAIT = (1024, 1536)
-DEFAULT_LANDSCAPE = (1536, 1024)
-
-LANDSCAPE_KEYWORDS = [
-    "横版",
-    "横向",
-    "横构图",
-    "宽幅",
-    "横图",
-    "横屏",
-    "landscape",
-    "wide",
-    "widescreen",
-    "16:9",
-    "21:9",
-]
-PORTRAIT_KEYWORDS = [
-    "竖版",
-    "竖向",
-    "纵向",
-    "竖构图",
-    "竖图",
-    "竖屏",
-    "portrait",
-    "9:16",
-]
+MAX_DIMENSION = 2048
 
 
 def get_workspace_root() -> str:
@@ -118,13 +94,12 @@ def call_api(payload: dict) -> dict:
     return data
 
 
-def _infer_default_size(prompt: str) -> tuple[int, int]:
-    text = (prompt or "").lower()
-    if any(k in text for k in LANDSCAPE_KEYWORDS):
-        return DEFAULT_LANDSCAPE
-    if any(k in text for k in PORTRAIT_KEYWORDS):
-        return DEFAULT_PORTRAIT
+def _infer_default_size(_: str) -> tuple[int, int]:
     return DEFAULT_PORTRAIT
+
+
+def _clamp_dimension(value: int) -> int:
+    return min(value, MAX_DIMENSION)
 
 
 def cmd_generate(args: argparse.Namespace) -> None:
@@ -132,6 +107,8 @@ def cmd_generate(args: argparse.Namespace) -> None:
     height = args.height
     if width is None or height is None:
         width, height = _infer_default_size(args.prompt)
+    width = _clamp_dimension(width)
+    height = _clamp_dimension(height)
     payload = {
         "prompt": args.prompt,
         "negative_prompt": args.negative_prompt or "",
